@@ -123,8 +123,9 @@ draw_box(10, box_y_start + (box_height + 5) * 2, box_width, box_height, f"{wind.
          f"All Time\n{wind.max_alltime_datetime}", inky_display.ORANGE, inky_display.WHITE)
 
 # Update display
-# Keep image in landscape dimensions but content is portrait
-inky_display.set_image(img)
+# Rotate 90 degrees clockwise to convert portrait content to landscape physical orientation
+img_rotated = img.rotate(-90, expand=False)
+inky_display.set_image(img_rotated)
 inky_display.show()
 
 print(f"Current: {wind.current_speed} mph")
