@@ -165,7 +165,7 @@ draw_box(10, grid_start_y + box_height + gap, box_width, box_height, f"{wind.max
 draw_box(10 + box_width + gap, grid_start_y + box_height + gap, box_width, box_height, 
          f"{wind.max_alltime:.0f}", f"All-Time\n{wind.max_alltime_datetime}", inky_display.RED, inky_display.WHITE)
 
-# Footer - WHITE background with BLACK text
+# Footer - WHITE background with BLUE text
 footer_start_y = grid_start_y + grid_height + 5
 draw.rectangle((0, footer_start_y, w, footer_start_y + footer_height), fill=inky_display.WHITE, width=0)
 now = datetime.now()
@@ -173,7 +173,7 @@ footer_text = now.strftime("%Y-%m-%d  %H:%M")
 footer_bbox = draw.textbbox((0, 0), footer_text, font=footer_font)
 footer_x = (w - (footer_bbox[2] - footer_bbox[0])) // 2
 footer_y = footer_start_y + (footer_height - (footer_bbox[3] - footer_bbox[1])) // 2
-draw.text((footer_x, footer_y), footer_text, fill=inky_display.BLACK, font=footer_font)
+draw.text((footer_x, footer_y), footer_text, fill=inky_display.BLUE, font=footer_font)
 
 # Update display
 # Rotate 90 degrees to convert portrait (400x640) to landscape
