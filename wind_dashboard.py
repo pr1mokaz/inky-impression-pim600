@@ -34,18 +34,20 @@ print(f"Display native: {inky_display.resolution}")
 # Get wind data
 wind = get_wind_data()
 
-# Create image in landscape (640x400) but we'll think of it as portrait
-# width=640 (displayed as height), height=400 (displayed as width)
-img = Image.new("P", inky_display.resolution)
+# Create image in TRUE PORTRAIT mode (400 wide x 640 tall)
+portrait_width = 400
+portrait_height = 640
+
+img = Image.new("P", (portrait_width, portrait_height))
 draw = ImageDraw.Draw(img)
 
 # Background: white
-draw.rectangle((0, 0, inky_display.resolution[0], inky_display.resolution[1]), fill=inky_display.WHITE)
+draw.rectangle((0, 0, portrait_width, portrait_height), fill=inky_display.WHITE)
 
-print(f"Drawing in portrait layout (thinking: 400x640)")
+print(f"Drawing in portrait: {portrait_width}x{portrait_height}")
 
-# Working dimensions for portrait layout: swap mentally
-w, h = inky_display.resolution[1], inky_display.resolution[0]  # 400, 640
+# Working dimensions for portrait layout
+w, h = portrait_width, portrait_height
 
 # Load fonts
 try:
@@ -123,8 +125,13 @@ draw_box(10, box_y_start + (box_height + 5) * 2, box_width, box_height, f"{wind.
          f"All Time\n{wind.max_alltime_datetime}", inky_display.ORANGE, inky_display.WHITE)
 
 # Update display
-# Rotate 90 degrees clockwise to convert portrait content to landscape physical orientation
-img_rotated = img.rotate(-90, expand=False)
+# Rotate 90 degrees clockwise (-270 or equivalently 90) to get landscape orientation
+# with correct aspect ratio and then apply 180 for right-side-up
+img_rotated = img.rotate(90, expand=True)
+# Now resize back to 640x400
+img_rotated = img_rotated.resize((640, 400), Image.Resampling.LANCZOS)
+# Rotate 180 to fix upside-down
+img_rotated = img_rotated.rotate(180, expand=False)
 inky_display.set_image(img_rotated)
 inky_display.show()
 
