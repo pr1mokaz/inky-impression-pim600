@@ -102,27 +102,37 @@ def draw_box(x, y, width, height, value, label, bg_color, text_color):
     label_y = y + height - 40
     draw.text((label_x, label_y), label, fill=inky_display.WHITE, font=small_font)
 
-# Top: Current speed (large box)
+# Top: Current speed (large box, full width)
 box_start_y = banner_height + 10
+current_height = 120
 current_text = f"{wind.current_speed:.0f}"
-draw_box(10, box_start_y, w - 20, 100, current_text, "mph", inky_display.RED, inky_display.WHITE)
+draw_box(10, box_start_y, w - 20, current_height, current_text, "mph", inky_display.RED, inky_display.WHITE)
 
-# Bottom: 3 boxes for max speeds (stacked vertically)
-box_width = w - 20
-box_height = (h - box_start_y - 110) // 3
-box_y_start = box_start_y + 110
+# Bottom: 2x2 grid for max speeds
+grid_start_y = box_start_y + current_height + 10
+grid_width = w - 20
+grid_height = h - grid_start_y - 10
 
-# Box 1: 1h Max
-draw_box(10, box_y_start, box_width, box_height, f"{wind.max_1h:.0f}", "1h Max", 
-         inky_display.BLUE, inky_display.WHITE)
+# Calculate box dimensions for 2x2 grid
+box_width = (grid_width - 5) // 2  # 5 pixels gap between columns
+box_height = (grid_height - 5) // 2  # 5 pixels gap between rows
+gap = 5
 
-# Box 2: 1d Max
-draw_box(10, box_y_start + box_height + 5, box_width, box_height, f"{wind.max_1d:.0f}", 
-         f"1d Max\n{wind.max_1d_time}", inky_display.GREEN, inky_display.WHITE)
+# Box 1: 1h Max (top-left, yellow)
+draw_box(10, grid_start_y, box_width, box_height, f"{wind.max_1h:.0f}", "1h Max", 
+         inky_display.YELLOW, inky_display.WHITE)
 
-# Box 3: All Time Max
-draw_box(10, box_y_start + (box_height + 5) * 2, box_width, box_height, f"{wind.max_alltime:.0f}", 
-         f"All Time\n{wind.max_alltime_datetime}", inky_display.ORANGE, inky_display.WHITE)
+# Box 2: 1 Week Max (top-right, orange)
+draw_box(10 + box_width + gap, grid_start_y, box_width, box_height, f"{wind.max_1w:.0f}", 
+         f"1w Max\n{wind.max_1w_datetime}", inky_display.ORANGE, inky_display.WHITE)
+
+# Box 3: 1 Day Max (bottom-left, blue)
+draw_box(10, grid_start_y + box_height + gap, box_width, box_height, f"{wind.max_1d:.0f}", 
+         f"1d Max\n{wind.max_1d_time}", inky_display.BLUE, inky_display.WHITE)
+
+# Box 4: All Time Max (bottom-right, green)
+draw_box(10 + box_width + gap, grid_start_y + box_height + gap, box_width, box_height, 
+         f"{wind.max_alltime:.0f}", f"All Time\n{wind.max_alltime_datetime}", inky_display.GREEN, inky_display.WHITE)
 
 # Update display
 # Rotate 90 degrees to convert portrait (400x640) to landscape
@@ -136,6 +146,7 @@ inky_display.show()
 print(f"Current: {wind.current_speed} mph")
 print(f"Max 1h: {wind.max_1h} mph")
 print(f"Max 1d: {wind.max_1d} mph at {wind.max_1d_time}")
+print(f"Max 1w: {wind.max_1w} mph at {wind.max_1w_datetime}")
 print(f"Max all time: {wind.max_alltime} mph on {wind.max_alltime_datetime}")
 print("Dashboard updated!")
 
