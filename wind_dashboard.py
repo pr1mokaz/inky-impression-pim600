@@ -125,13 +125,11 @@ draw_box(10, box_y_start + (box_height + 5) * 2, box_width, box_height, f"{wind.
          f"All Time\n{wind.max_alltime_datetime}", inky_display.ORANGE, inky_display.WHITE)
 
 # Update display
-# Rotate 90 degrees clockwise (-270 or equivalently 90) to get landscape orientation
-# with correct aspect ratio and then apply 180 for right-side-up
+# Rotate 90 degrees to convert portrait (400x640) to landscape
+# Resize to display resolution (640x400)
+# Display's h_flip and v_flip handle the 180 degree orientation
 img_rotated = img.rotate(90, expand=True)
-# Now resize back to 640x400
 img_rotated = img_rotated.resize((640, 400), Image.Resampling.LANCZOS)
-# Rotate 180 to fix upside-down
-img_rotated = img_rotated.rotate(180, expand=False)
 inky_display.set_image(img_rotated)
 inky_display.show()
 
