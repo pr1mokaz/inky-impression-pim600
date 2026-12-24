@@ -2,6 +2,7 @@
 """Wind speed dashboard for Inky Impression 4" display."""
 
 import argparse
+from datetime import datetime
 from PIL import Image, ImageFont, ImageDraw
 from inky import Inky7Colour
 import gpiodevice
@@ -54,14 +55,16 @@ try:
     banner_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 24)
     current_speed_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 100)
     large_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 56)
-    label_large_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 20)
-    small_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 14)
+    label_large_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 24)
+    small_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 16)
+    footer_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 14)
 except:
     banner_font = ImageFont.load_default()
     current_speed_font = ImageFont.load_default()
     large_font = ImageFont.load_default()
     label_large_font = ImageFont.load_default()
     small_font = ImageFont.load_default()
+    footer_font = ImageFont.load_default()
 
 # Color scheme
 colour_map = {
@@ -75,14 +78,14 @@ colour_map = {
 }
 primary_color = colour_map.get(args.colour, inky_display.BLUE)
 
-# Top banner
+# Top banner - WHITE background with BLACK text
 banner_height = 50
-draw.rectangle((0, 0, w, banner_height), fill=inky_display.BLACK, width=0)
+draw.rectangle((0, 0, w, banner_height), fill=inky_display.WHITE, width=0)
 banner_text = "WIND SENSOR #1"
 banner_bbox = draw.textbbox((0, 0), banner_text, font=banner_font)
 banner_x = (w - (banner_bbox[2] - banner_bbox[0])) // 2
 banner_y = (banner_height - (banner_bbox[3] - banner_bbox[1])) // 2
-draw.text((banner_x, banner_y), banner_text, fill=inky_display.WHITE, font=banner_font)
+draw.text((banner_x, banner_y), banner_text, fill=inky_display.BLACK, font=banner_font)
 
 def draw_box(x, y, width, height, value, label, bg_color, text_color, is_current=False):
     """Draw a box with value and label (solid fill).
@@ -129,25 +132,26 @@ def draw_box(x, y, width, height, value, label, bg_color, text_color, is_current
             line_y = label_start_y + (i * line_spacing)
             draw.text((line_x, line_y), line, fill=text_color, font=small_font)
 
-# Top: Current speed (large box, full width) - BLUE
+# Top: Current speed (large box, full width) - BLACK with WHITE text
 box_start_y = banner_height + 10
 current_height = 220
 current_text = f"{wind.current_speed:.0f}"
-draw_box(10, box_start_y, w - 20, current_height, current_text, "MPH", inky_display.BLUE, inky_display.WHITE, is_current=True)
+draw_box(10, box_start_y, w - 20, current_height, current_text, "MPH", inky_display.BLACK, inky_display.WHITE, is_current=True)
 
-# Bottom: 2x2 grid for max speeds
+# Footer height and grid adjustment
+footer_height = 50
 grid_start_y = box_start_y + current_height + 10
 grid_width = w - 20
-grid_height = h - grid_start_y - 10
+grid_height = h - grid_start_y - footer_height - 5  # Leave room for footer
 
 # Calculate box dimensions for 2x2 grid
 box_width = (grid_width - 5) // 2  # 5 pixels gap between columns
 box_height = (grid_height - 5) // 2  # 5 pixels gap between rows
 gap = 5
 
-# Box 1: Daily Max (top-left, BLACK)
+# Box 1: Daily Max (top-left, BLUE)
 draw_box(10, grid_start_y, box_width, box_height, f"{wind.max_1d:.0f}", 
-         f"Daily\n{wind.max_1d_time}", inky_display.BLACK, inky_display.WHITE)
+         f"Daily\n{wind.max_1d_time}", inky_display.BLUE, inky_display.WHITE)
 
 # Box 2: Weekly Max (top-right, GREEN)
 draw_box(10 + box_width + gap, grid_start_y, box_width, box_height, f"{wind.max_1w:.0f}", 
@@ -160,6 +164,16 @@ draw_box(10, grid_start_y + box_height + gap, box_width, box_height, f"{wind.max
 # Box 4: All Time Max (bottom-right, RED)
 draw_box(10 + box_width + gap, grid_start_y + box_height + gap, box_width, box_height, 
          f"{wind.max_alltime:.0f}", f"All-Time\n{wind.max_alltime_datetime}", inky_display.RED, inky_display.WHITE)
+
+# Footer - WHITE background with BLACK text
+footer_start_y = grid_start_y + grid_height + 5
+draw.rectangle((0, footer_start_y, w, footer_start_y + footer_height), fill=inky_display.WHITE, width=0)
+now = datetime.now()
+footer_text = now.strftime("%Y-%m-%d %H:%M")
+footer_bbox = draw.textbbox((0, 0), footer_text, font=footer_font)
+footer_x = (w - (footer_bbox[2] - footer_bbox[0])) // 2
+footer_y = footer_start_y + (footer_height - (footer_bbox[3] - footer_bbox[1])) // 2
+draw.text((footer_x, footer_y), footer_text, fill=inky_display.BLACK, font=footer_font)
 
 # Update display
 # Rotate 90 degrees to convert portrait (400x640) to landscape
