@@ -52,13 +52,15 @@ w, h = portrait_width, portrait_height
 # Load fonts
 try:
     banner_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 24)
-    title_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 72)
+    current_speed_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 100)
     large_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 56)
-    small_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 16)
+    label_large_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 20)
+    small_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 14)
 except:
     banner_font = ImageFont.load_default()
-    title_font = ImageFont.load_default()
+    current_speed_font = ImageFont.load_default()
     large_font = ImageFont.load_default()
+    label_large_font = ImageFont.load_default()
     small_font = ImageFont.load_default()
 
 # Color scheme
@@ -76,37 +78,62 @@ primary_color = colour_map.get(args.colour, inky_display.BLUE)
 # Top banner
 banner_height = 50
 draw.rectangle((0, 0, w, banner_height), fill=inky_display.BLACK, width=0)
-banner_text = "Wind Sensor #1"
+banner_text = "WIND SENSOR #1"
 banner_bbox = draw.textbbox((0, 0), banner_text, font=banner_font)
 banner_x = (w - (banner_bbox[2] - banner_bbox[0])) // 2
 banner_y = (banner_height - (banner_bbox[3] - banner_bbox[1])) // 2
 draw.text((banner_x, banner_y), banner_text, fill=inky_display.WHITE, font=banner_font)
 
-def draw_box(x, y, width, height, value, label, bg_color, text_color):
-    """Draw a box with value and label (solid fill)."""
+def draw_box(x, y, width, height, value, label, bg_color, text_color, is_current=False):
+    """Draw a box with value and label (solid fill).
+    
+    For the current speed box, use larger font and handle differently.
+    For grid boxes, center each line of multi-line labels independently.
+    """
     # Draw box with solid fill
     draw.rectangle((x, y, x + width, y + height), fill=bg_color, width=0)
     
-    # Draw value (large font, centered horizontally and vertically)
-    value_bbox = draw.textbbox((0, 0), value, font=large_font)
-    value_width = value_bbox[2] - value_bbox[0]
-    value_height = value_bbox[3] - value_bbox[1]
-    value_x = x + (width - value_width) // 2
-    value_y = y + (height - value_height - 40) // 2  # Leave room for label below
-    draw.text((value_x, value_y), value, fill=inky_display.WHITE, font=large_font)
-    
-    # Draw label (small font, centered horizontally, at bottom)
-    label_bbox = draw.textbbox((0, 0), label, font=small_font)
-    label_width = label_bbox[2] - label_bbox[0]
-    label_x = x + (width - label_width) // 2
-    label_y = y + height - 40
-    draw.text((label_x, label_y), label, fill=inky_display.WHITE, font=small_font)
+    if is_current:
+        # Current speed: very large value, medium label
+        value_bbox = draw.textbbox((0, 0), value, font=current_speed_font)
+        value_width = value_bbox[2] - value_bbox[0]
+        value_height = value_bbox[3] - value_bbox[1]
+        value_x = x + (width - value_width) // 2
+        value_y = y + (height - value_height - 50) // 2
+        draw.text((value_x, value_y), value, fill=text_color, font=current_speed_font)
+        
+        # Label (MPH) in slightly larger font
+        label_bbox = draw.textbbox((0, 0), label, font=label_large_font)
+        label_width = label_bbox[2] - label_bbox[0]
+        label_x = x + (width - label_width) // 2
+        label_y = y + height - 50
+        draw.text((label_x, label_y), label, fill=text_color, font=label_large_font)
+    else:
+        # Grid boxes: draw value
+        value_bbox = draw.textbbox((0, 0), value, font=large_font)
+        value_width = value_bbox[2] - value_bbox[0]
+        value_height = value_bbox[3] - value_bbox[1]
+        value_x = x + (width - value_width) // 2
+        value_y = y + (height - value_height - 50) // 2
+        draw.text((value_x, value_y), value, fill=text_color, font=large_font)
+        
+        # Multi-line label: center each line independently
+        lines = label.split('\n')
+        label_start_y = y + height - 45
+        line_spacing = 20
+        
+        for i, line in enumerate(lines):
+            line_bbox = draw.textbbox((0, 0), line, font=small_font)
+            line_width = line_bbox[2] - line_bbox[0]
+            line_x = x + (width - line_width) // 2
+            line_y = label_start_y + (i * line_spacing)
+            draw.text((line_x, line_y), line, fill=text_color, font=small_font)
 
 # Top: Current speed (large box, full width) - BLUE
 box_start_y = banner_height + 10
 current_height = 220
 current_text = f"{wind.current_speed:.0f}"
-draw_box(10, box_start_y, w - 20, current_height, current_text, "mph", inky_display.BLUE, inky_display.WHITE)
+draw_box(10, box_start_y, w - 20, current_height, current_text, "MPH", inky_display.BLUE, inky_display.WHITE, is_current=True)
 
 # Bottom: 2x2 grid for max speeds
 grid_start_y = box_start_y + current_height + 10
