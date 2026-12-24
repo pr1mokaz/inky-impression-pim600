@@ -53,11 +53,11 @@ w, h = portrait_width, portrait_height
 # Load fonts
 try:
     banner_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 24)
-    current_speed_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 100)
+    current_speed_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 130)
     large_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 56)
     label_large_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 24)
     small_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 16)
-    footer_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 14)
+    footer_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 18)
 except:
     banner_font = ImageFont.load_default()
     current_speed_font = ImageFont.load_default()
@@ -169,7 +169,7 @@ draw_box(10 + box_width + gap, grid_start_y + box_height + gap, box_width, box_h
 footer_start_y = grid_start_y + grid_height + 5
 draw.rectangle((0, footer_start_y, w, footer_start_y + footer_height), fill=inky_display.WHITE, width=0)
 now = datetime.now()
-footer_text = now.strftime("%Y-%m-%d %H:%M")
+footer_text = now.strftime("%Y-%m-%d  %H:%M")
 footer_bbox = draw.textbbox((0, 0), footer_text, font=footer_font)
 footer_x = (w - (footer_bbox[2] - footer_bbox[0])) // 2
 footer_y = footer_start_y + (footer_height - (footer_bbox[3] - footer_bbox[1])) // 2
